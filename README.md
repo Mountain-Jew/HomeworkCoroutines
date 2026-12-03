@@ -5,3 +5,6 @@
 Windows: `./gradlew.bat build`, `./gradlew.bat :proof:raceProof -Pkfd.target=given`, `./gradlew.bat :proof:raceProof -Pkfd.target=fixed`.
 
 `record` читает, увеличивает и записывает счётчик. Два потока могут прочитать 0 и оба записать 1. В fixed оба метода синхронизированы на экземпляре Indexer. Snapshot копирует карту. Проверка raceProof использует реальные потоки и стартовый барьер, не Lincheck; формальное доказательство Lincheck, его трасса, замеры и CI на GitHub пока не выполнены. Числа не выдуманы. given ожидаемо может провалить проверку; fixed должен пройти.
+
+# Работа 2: Flow
+`PageClient.files()` — холодный flow, `filter` перед `take` останавливает запросы после лимита. `FileImport` хранит индексатор и StateFlow, resume повторяет сбойную страницу, restart создаёт новый объект. Отмена пробрасывается через CancellationException. Тесты: `./gradlew.bat :proof:test`.
