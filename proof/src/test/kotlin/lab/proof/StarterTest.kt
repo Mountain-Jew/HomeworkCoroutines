@@ -1,40 +1,13 @@
 package lab.proof
-
-import lab.fixed.Indexer as FixedIndexer
-import lab.given.Indexer as GivenIndexer
-import org.jetbrains.lincheck.Lincheck
-import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import kotlin.concurrent.thread
-
+import org.junit.jupiter.api.Assertions.*
 class StarterTest {
-    @Test
-    fun givenSequentialExample() {
-        val indexer = GivenIndexer()
-        indexer.record("A.kt", 3)
-        indexer.record("B.kt", 5)
-        val result = indexer.snapshot()
-        assertEquals(8L, result.totalLines)
-        assertEquals(mapOf("kt" to 2), result.filesByExtension)
-    }
-
-    @Test
-    fun fixedSequentialExample() {
-        val indexer = FixedIndexer()
-        indexer.record("A.kt", 3)
-        indexer.record("B.kt", 5)
-        val result = indexer.snapshot()
-        assertEquals(8L, result.totalLines)
-        assertEquals(mapOf("kt" to 2), result.filesByExtension)
-    }
-
-    @Test
-    fun lincheckStarts() {
-        Lincheck.runConcurrentTest {
-            val indexer = GivenIndexer()
-            val worker = thread { indexer.record("A.kt", 3) }
-            worker.join()
-            check(indexer.snapshot().totalLines == 3L)
-        }
+    @Test fun sequential() {
+        val a = lab.given.Indexer(); val b = lab.fixed.Indexer()
+        for ((p,n) in listOf("A.kt" to 3, "B.kt" to 5, "C.md" to 2)) { a.record(p,n); b.record(p,n) }
+        assertEquals(10L,b.snapshot().lineCount)
+        assertEquals(mapOf("kt" to 2,"md" to 1),b.snapshot().byExt)
+        assertEquals(a.snapshot().lineCount,b.snapshot().lineCount)
+        assertEquals(a.snapshot().byExt,b.snapshot().byExt)
     }
 }

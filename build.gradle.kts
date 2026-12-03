@@ -1,3 +1,1 @@
-plugins {
-    alias(libs.plugins.kotlin.jvm) apply false
-}
+plugins { alias(libs.plugins.kotlin.jvm) apply false }
